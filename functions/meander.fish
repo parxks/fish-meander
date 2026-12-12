@@ -18,7 +18,7 @@ function meander
             echo "  meander favorite list"
             echo "  meander favorite jump"
             echo "  meander root"
-            echo "  meander config"
+            echo "  meander config [set KEY VALUE|path]"
             echo "  meander doctor"
             return 0
 
@@ -31,7 +31,7 @@ function meander
         case root
             meander_root
         case config
-            meander_config
+            meander_config $argv[2..-1]
         case doctor
             meander_doctor
         case '*'

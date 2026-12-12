@@ -48,7 +48,7 @@ The timeout is an inactivity timeout and is refreshed by each Meander navigation
 Configure it with:
 
 ```fish
-set -U meander_cycle_timeout 15
+meander config set meander_cycle_timeout 15
 ```
 
 ## Intelligent ordering
@@ -108,16 +108,27 @@ meander favorite list
 meander favorite jump
 meander root
 meander config
+meander config set KEY VALUE
+meander config path
 meander doctor
 ```
 
 ## Configuration
 
+Meander no longer stores configuration or navigation history in Fish universal
+variables. Defaults are global variables, and user settings live in:
+
+```text
+~/.config/fish/meander/config.fish
+```
+
+Set a value with:
+
 ```fish
-set -U meander_cycle_timeout 15
-set -U meander_show_hidden false
-set -U meander_fzf_preview true
-set -U meander_sort_mode intelligent
+meander config set meander_cycle_timeout 15
+meander config set meander_show_hidden false
+meander config set meander_fzf_preview true
+meander config set meander_sort_mode intelligent
 ```
 
 `meander_show_hidden` controls whether hidden child directories are included.
@@ -125,6 +136,37 @@ set -U meander_sort_mode intelligent
 `meander_fzf_preview` controls the FZF preview.
 
 `meander_sort_mode` currently accepts `intelligent` or `alphabetical`.
+
+`meander_max_visits` and `meander_max_children` cap the persistent state files
+(default: 500 each).
+
+## State storage
+
+Persistent navigation state is stored under:
+
+```text
+$XDG_STATE_HOME/fish/meander/
+```
+
+with a fallback of `~/.local/state/fish/meander/`. The directory contains
+`visits`, `children`, and `favorites` files. Writes are batched at prompt,
+command, and shell-exit boundaries instead of happening on every keypress.
+State files are merged and compacted before each write, and writes use a
+temporary file plus rename.
+
+Older Meander versions stored state in universal variables. On first use,
+Meander imports those values into the new files, migrates any universal
+configuration into `~/.config/fish/meander/config.fish`, and then removes the
+old universal variables. After that, Meander navigation never rewrites
+`fish_variables`.
+
+## Development
+
+Run the state-storage tests with:
+
+```fish
+fish tests/state_storage.fish
+```
 
 ## Notes
 
